@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Early Childhood Testing</title>
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --secondary: #A29BFE;
+            --success: #2ECC71;
+            --error: #E74C3C;
+            --text: #2D3436;
+            --bg: #F9F9FB;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); display: flex; justify-content: center; padding: 20px; color: var(--text); }
+        .quiz-card { background: white; width: 100%; max-width: 550px; padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); position: relative; }
+        h1 { text-align: center; color: var(--primary); font-size: 1.6rem; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .sub-title { text-align: center; color: #95a5a6; font-size: 0.9rem; margin-bottom: 30px; }
+        .progress-bar-bg { background: #E0E0E0; height: 8px; border-radius: 4px; margin-bottom: 30px; overflow: hidden; }
+        #progress-fill { background: var(--primary); height: 100%; width: 0%; transition: 0.4s ease; }
+        .question-text { font-size: 1.25rem; font-weight: 600; margin-bottom: 25px; line-height: 1.4; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { padding: 16px 20px; border: 2px solid #F0F0F0; border-radius: 14px; background: white; cursor: pointer; transition: 0.2s; text-align: left; font-size: 1rem; color: var(--text); }
+        .option-btn:hover:not(:disabled) { border-color: var(--secondary); background: #F4F3FF; }
+        .option-btn.correct { background-color: #D5F5E3 !important; border-color: var(--success) !important; color: #196F3D; font-weight: 600; }
+        .option-btn.wrong { background-color: #FADBD8 !important; border-color: var(--error) !important; color: #943126; }
+        #explanation-box { margin-top: 25px; padding: 20px; border-radius: 12px; display: none; font-size: 0.95rem; line-height: 1.5; animation: slideIn 0.3s ease; }
+        .exp-correct { background: #E8F8F5; border-left: 5px solid var(--success); color: #145A32; }
+        .exp-wrong { background: #FEF5F5; border-left: 5px solid var(--error); color: #78281F; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .footer { margin-top: 35px; display: flex; justify-content: flex-end; }
+        #next-btn { padding: 14px 35px; background: var(--primary); color: white; border: none; border-radius: 50px; cursor: pointer; font-weight: 600; display: none; transition: 0.3s; }
+        #next-btn:hover { background: #5649C1; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(108,92,231,0.3); }
+        #result-screen { text-align: center; display: none; }
+        .final-score { font-size: 4.5rem; font-weight: 800; color: var(--primary); margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <h1>Early Childhood Testing</h1>
+    <p class="sub-title">Assess and learn the 5 domains of development</p>
+    
+    <div class="progress-bar-bg"><div id="progress-fill"></div></div>
+    
+    <div id="quiz-content">
+        <div class="question-text" id="q-text"></div>
+        <div class="options-list" id="options-container"></div>
+        <div id="explanation-box"></div>
+    </div>
+
+    <div class="footer">
+        <button id="next-btn" onclick="goToNext()">Next Question ➔</button>
+    </div>
+
+    <div id="result-screen">
+        <h3>Test Completed!</h3>
+        <p>Your overall score is:</p>
+        <div class="final-score" id="score-text"></div>
+        <p id="feedback-msg" style="margin-bottom: 30px; color: #636e72;"></p>
+        <button onclick="location.reload()" style="padding: 12px 30px; border: 2px solid var(--primary); background: transparent; color: var(--primary); border-radius: 50px; cursor: pointer; font-weight: 600;">Restart Test</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            domain: "Physical",
+            q: "Which of the following is a 'Fine Motor Skill' that a child typically develops between the ages of 3 and 5?",
+            options: ["Riding a tricycle", "Using safety scissors to cut paper", "Running without falling", "Climbing up a ladder"],
+            correct: 1,
+            explain: "<b>Correct Answer: Using safety scissors.</b> Fine motor skills involve small muscle movements, especially in the hands and fingers. Cutting requires coordination that gross motor activities like running or climbing don't."
+        },
+        {
+            domain: "Emotional",
+            q: "A child's ability to identify and manage their own emotions and react to others is known as:",
+            options: ["Emotional Regulation", "Social-Emotional Competence", "Cognitive Dissonance", "Temperamental Stability"],
+            correct: 1,
+            explain: "<b>Correct Answer: Social-Emotional Competence.</b> This includes being aware of emotions, managing them, and navigating social interactions effectively."
+        },
+        {
+            domain: "Social",
+            q: "When children play together with the same materials and a shared goal (e.g., building one sandcastle), it is:",
+            options: ["Solitary Play", "Parallel Play", "Associative Play", "Cooperative Play"],
+            correct: 3,
+            explain: "<b>Correct Answer: Cooperative Play.</b> This is the highest level of social play where children work together and assign roles to achieve a common goal."
+        },
+        {
+            domain: "Cognitive",
+            q: "In Piaget’s Theory, 'Egocentrism' in the preoperational stage refers to:",
+            options: ["Being selfish with toys", "Inability to see from another person's view", "Logical thinking ability", "Believing they are the center of the universe"],
+            correct: 1,
+            explain: "<b>Correct Answer: Inability to see from another person's view.</b> Egocentrism is a cognitive barrier where children think everyone sees and feels exactly as they do."
+        },
+        {
+            domain: "Physical Promotion",
+            q: "Which activity is most effective for promoting 'Gross Motor Development' and balance?",
+            options: ["Stringing small beads", "Playing an obstacle course", "Coloring within the lines", "Watching an educational video"],
+            correct: 1,
+            explain: "<b>Correct Answer: Playing an obstacle course.</b> Gross motor development focuses on large muscles. Obstacle courses involve jumping, crawling, and balancing, which strengthen these areas."
+        }
+    ];
+
+    let currentIdx = 0;
+    let totalScore = 0;
+    let isAnswered = false;
+
+    function displayQuestion() {
+        isAnswered = false;
+        const data = questions[currentIdx];
+        document.getElementById('q-text').innerText = `(${data.domain}) ${data.q}`;
+        document.getElementById('explanation-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const optionsHtml = data.options.map((opt, i) => 
+            `<button class="option-btn" onclick="evaluateChoice(${i}, this)">${opt}</button>`
+        ).join('');
+        document.getElementById('options-container').innerHTML = optionsHtml;
+        
+        const progress = (currentIdx / questions.length) * 100;
+        document.getElementById('progress-fill').style.width = progress + "%";
+    }
+
+    function evaluateChoice(choice, btn) {
+        if (isAnswered) return;
+        isAnswered = true;
+        
+        const correct = questions[currentIdx].correct;
+        const expBox = document.getElementById('explanation-box');
+        const btns = document.querySelectorAll('.option-btn');
+        
+        btns.forEach((b, i) => {
+            b.disabled = true;
+            if (i === correct) b.classList.add('correct');
+        });
+
+        if (choice === correct) {
+            totalScore++;
+            expBox.innerHTML = "<b>✅ Well Done!</b><br>" + questions[currentIdx].explain;
+            expBox.className = "exp-correct";
+        } else {
+            btn.classList.add('wrong');
+            expBox.innerHTML = "<b>❌ Keep Learning!</b><br>" + questions[currentIdx].explain;
+            expBox.className = "exp-wrong";
+        }
+        
+        expBox.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+        if (currentIdx === questions.length - 1) {
+            document.getElementById('next-btn').innerText = "Finish & See Score";
+        }
+    }
+
+    function goToNext() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            displayQuestion();
+        } else {
+            showFinalResults();
+        }
+    }
+
+    function showFinalResults() {
+        document.getElementById('progress-fill').style.width = "100%";
+        document.getElementById('quiz-content').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        
+        const screen = document.getElementById('result-screen');
+        screen.style.display = 'block';
+        document.getElementById('score-text').innerText = `${totalScore} / ${questions.length}`;
+        
+        let message = totalScore === 5 ? "Perfect! You have mastered Early Childhood concepts! 🏆" : 
+                      totalScore >= 3 ? "Good job! You have a solid foundation. 👍" : 
+                      "Don't give up! Review the domains and try again. 📖";
+        document.getElementById('feedback-msg').innerText = message;
+    }
+
+    displayQuestion();
+</script>
+
+</body>
+</html>
